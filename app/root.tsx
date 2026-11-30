@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   isRouteErrorResponse,
   Link,
@@ -6,9 +7,11 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 
 import type { Route } from "./+types/root";
+import { CommandPaletteProvider } from "@/components/chrome/CommandPalette";
 import { Cursor } from "@/components/chrome/Cursor";
 import { DotGrid } from "@/components/chrome/DotGrid";
 import { Footer } from "@/components/chrome/Footer";
@@ -18,6 +21,7 @@ import { CvModalProvider } from "@/components/ui/CvModal";
 import { site } from "@/content/site";
 import { ui } from "@/content/ui";
 import { currentLang, LangProvider, useLang } from "@/lib/i18n";
+import { buildPageMeta } from "@/lib/meta";
 import { themeScript } from "@/lib/theme";
 import "./app.css";
 
@@ -33,14 +37,16 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
-export const meta: Route.MetaFunction = () => [
-  { title: `${site.shortName} — ${site.role.id}` },
-  { name: "description", content: site.tagline.id },
-];
+export const meta: Route.MetaFunction = () =>
+  buildPageMeta({
+    title: `${site.name} — ${site.role.id}`,
+    description: site.tagline.id,
+    path: "/",
+  });
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" data-theme="dark">
+    <html lang="id" data-theme="dark" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -61,11 +67,49 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+const CHUNK_RELOAD_KEY = "rr_chunk_reload_once";
+
+function isStaleChunkError(error: unknown): boolean {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === "string"
+        ? error
+        : "";
+  return (
+    message.includes("Failed to fetch dynamically imported module") ||
+    message.includes("Importing a module script failed") ||
+    message.includes("error loading dynamically imported module") ||
+    message.includes("Loading chunk")
+  );
+}
+
+function recoverFromStaleChunk(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const key = `${CHUNK_RELOAD_KEY}:${window.location.pathname}`;
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, "1");
+      window.location.reload();
+    }
+  } catch {
+    window.location.reload();
+  }
+}
+
 export default function App() {
+  useEffect(() => {
+    const onPreloadError = () => recoverFromStaleChunk();
+    window.addEventListener("vite:preloadError", onPreloadError);
+    return () => window.removeEventListener("vite:preloadError", onPreloadError);
+  }, []);
+
   return (
     <LangProvider>
       <CvModalProvider>
-        <Shell />
+        <CommandPaletteProvider>
+          <Shell />
+        </CommandPaletteProvider>
       </CvModalProvider>
     </LangProvider>
   );
@@ -73,6 +117,7 @@ export default function App() {
 
 function Shell() {
   const { t } = useLang();
+  const location = useLocation();
 
   return (
     <>
@@ -87,7 +132,7 @@ function Shell() {
           {t(ui.chrome.skipToContent)}
         </a>
         <Navbar />
-        <main id="main" className="flex-1">
+        <main id="main" key={location.pathname} className="route-enter flex-1">
           <Outlet />
         </main>
         <Footer />
@@ -107,6 +152,12 @@ export function HydrateFallback() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  useEffect(() => {
+    if (isStaleChunkError(error)) {
+      recoverFromStaleChunk();
+    }
+  }, [error]);
+
   const lang = currentLang();
   let title = ui.error.title[lang];
   let details = ui.error.details[lang];

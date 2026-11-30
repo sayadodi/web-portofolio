@@ -73,8 +73,8 @@ export const ui = {
     unit: { id: "proyek", en: "projects" },
     title: { id: "Karya pilihan.", en: "Selected work." },
     description: {
-      id: "Aplikasi web, aplikasi mobile, machine learning, video, dan fotografi — dibangun dari sketsa sampai produksi.",
-      en: "Web apps, mobile apps, machine learning, video, and photography — built from sketch to production.",
+      id: "Aplikasi web, machine learning, dokumentasi video, dan karya multimedia — dibangun dari konsep sampai selesai.",
+      en: "Web applications, machine learning, video documentation, and multimedia work — built from concept to delivery.",
     },
     filterLabel: { id: "Saring proyek", en: "Filter projects" },
     filterAll: { id: "Semua", en: "All" },
@@ -87,8 +87,8 @@ export const ui = {
     eyebrow: { id: "Karier", en: "Career" },
     title: { id: "Pengalaman.", en: "Experience." },
     description: {
-      id: "Pengalaman profesional di bidang teknologi informasi, dukungan teknis operasional (IT Support), kepemimpinan kreatif multimedia, dan kontribusi akademik.",
-      en: "Professional experience across information technology, operational technical support (IT Support), creative multimedia leadership, and academic contribution.",
+      id: "Riwayat pengalaman kerja, magang, organisasi, serta pendidikan di bidang teknologi informasi dan multimedia.",
+      en: "Work, internship, organisational experience, and formal education across information technology and multimedia.",
     },
     experienceHeading: {
       id: "Pengalaman Kerja & Organisasi",
@@ -175,8 +175,8 @@ export const ui = {
     eyebrow: { id: "Kontak", en: "Contact" },
     title: { id: "Mari terhubung.", en: "Let's connect." },
     description: {
-      id: "Terbuka untuk diskusi pengembangan aplikasi web, produksi multimedia kreatif, kerja sama profesional, atau sekadar bertukar ide.",
-      en: "Open to web application projects, creative multimedia production, professional collaboration, or simply exchanging ideas.",
+      id: "Terbuka untuk kesempatan magang, kerja sama proyek, diskusi pengembangan aplikasi & multimedia, atau sekadar bertukar ide.",
+      en: "Open to internship opportunities, project collaborations, web & multimedia discussions, or simply exchanging ideas.",
     },
     quickResponse: { id: "Respons Cepat", en: "Fast response" },
     whatsappDescription: {
@@ -199,6 +199,12 @@ export const ui = {
       en: "Browse source repositories, commit history, artificial intelligence experiments, and open-source projects.",
     },
     githubCta: { id: "Kunjungi @sayadodi", en: "Visit @sayadodi" },
+    linkedinBadge: { id: "Profil Profesional", en: "Professional profile" },
+    linkedinDescription: {
+      id: "Terhubung secara profesional, lihat rekam jejak pengalaman, sertifikasi, dan pembaruan karier terbaru saya.",
+      en: "Connect professionally, review my work history, certifications, and latest career updates.",
+    },
+    linkedinCta: { id: "Kunjungi LinkedIn", en: "Visit LinkedIn" },
     quickLinks: { id: "Tautan Cepat Kontak", en: "Quick contact links" },
   },
 

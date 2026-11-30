@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ScrambleText } from "@/components/ui/ScrambleText";
 import { cx } from "@/lib/cx";
 
 interface SectionHeadingProps {
@@ -27,7 +28,7 @@ export function SectionHeading({
     >
       {eyebrow && (
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-muted">
-          {eyebrow}
+          <ScrambleText text={eyebrow} />
         </p>
       )}
       <h2 className="font-display text-[clamp(2rem,5.5vw,3.75rem)] font-extrabold leading-[0.95] tracking-[-0.045em]">

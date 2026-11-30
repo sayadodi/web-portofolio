@@ -7,17 +7,16 @@ import { Container } from "@/components/ui/Container";
 import { getProject } from "@/content/projects";
 import { ui } from "@/content/ui";
 import { useLang, useLocalizedTitle } from "@/lib/i18n";
+import { buildPageMeta } from "@/lib/meta";
 
 export const meta: MetaFunction = ({ params }) => {
   const project = params.slug ? getProject(params.slug) : undefined;
-  return [
-    {
-      title: project
-        ? `${project.title.id} — Dodi Dwi Riskianto`
-        : "Project not found",
-    },
-    { name: "description", content: project?.summary.id ?? "" },
-  ];
+  return buildPageMeta({
+    title: project ? `${project.title.id} — Dodi Dwi Riskianto` : "Proyek tidak ditemukan",
+    description: project?.summary.id ?? "Detail karya portofolio Dodi Dwi Riskianto.",
+    path: params.slug ? `/projects/${params.slug}` : "/projects",
+    image: project?.cover || "/og-image.png",
+  });
 };
 
 export default function ProjectDetail() {

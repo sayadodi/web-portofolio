@@ -1,6 +1,7 @@
 import { ArrowUpRight, Lock } from "lucide-react";
 import { Link } from "react-router";
 
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { ui } from "@/content/ui";
 import type { Project } from "@/content/projects";
 import { cx } from "@/lib/cx";
@@ -20,13 +21,16 @@ export function ProjectCard({
     project.category === "it" ? "IT" : t(ui.project.categoryMultimedia);
 
   return (
-    <Link
-      to={`/projects/${project.slug}`}
+    <SpotlightCard
       className={cx(
-        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-300 hover:border-paper/40",
+        "group h-full rounded-2xl border border-line bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-paper/40",
         className,
       )}
     >
+      <Link
+        to={`/projects/${project.slug}`}
+        className="relative z-10 flex h-full flex-col"
+      >
       <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-elevated">
         {project.cover ? (
           <img
@@ -92,5 +96,6 @@ export function ProjectCard({
         </p>
       </div>
     </Link>
+    </SpotlightCard>
   );
 }

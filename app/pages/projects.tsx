@@ -10,15 +10,15 @@ import type { ProjectCategory } from "@/content/projects";
 import { ui } from "@/content/ui";
 import { cx } from "@/lib/cx";
 import { useLang, useLocalizedTitle } from "@/lib/i18n";
+import { buildPageMeta } from "@/lib/meta";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Projects — Dodi Dwi Riskianto" },
-  {
-    name: "description",
-    content:
-      "Selected IT and multimedia work: mobile apps, web systems, machine learning, video, and photography.",
-  },
-];
+export const meta: Route.MetaFunction = () =>
+  buildPageMeta({
+    title: "Proyek — Dodi Dwi Riskianto",
+    description:
+      "Karya pilihan di bidang teknologi informasi dan multimedia: aplikasi web, machine learning, video, dan dokumentasi kreatif.",
+    path: "/projects",
+  });
 
 type Filter = ProjectCategory | "all";
 

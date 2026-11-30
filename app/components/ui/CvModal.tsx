@@ -55,8 +55,8 @@ function CvModalView({ onClose }: { onClose: () => void }) {
   const { t } = useLang();
   const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
 
-  const pdfUrl = "/documents/cv-dodi-dwi-riskianto.pdf";
-  const previewImg = "/documents/cv-preview.webp";
+  const pdfUrl = "/documents/cv-dodi-dwi-riskianto.pdf?v=2";
+  const previewImg = "/documents/cv-preview.webp?v=2";
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-6">

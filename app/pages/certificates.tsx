@@ -22,15 +22,15 @@ import { publications } from "@/content/publications";
 import { ui } from "@/content/ui";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useLang, useLocalizedTitle } from "@/lib/i18n";
+import { buildPageMeta } from "@/lib/meta";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Publikasi, HAKI & Sertifikat — Dodi Dwi Riskianto" },
-  {
-    name: "description",
-    content:
+export const meta: Route.MetaFunction = () =>
+  buildPageMeta({
+    title: "Publikasi, HAKI & Sertifikat — Dodi Dwi Riskianto",
+    description:
       "Publikasi jurnal ilmiah terakreditasi, Hak Kekayaan Intelektual (HAKI) resmi Kemenkumham RI, dan sertifikasi kompetensi.",
-  },
-];
+    path: "/certificates",
+  });
 
 export default function Certificates() {
   const { t } = useLang();
@@ -95,25 +95,23 @@ export default function Certificates() {
           <ul className="mt-8 space-y-5">
             {publications.map((pub, index) => (
               <Reveal as="li" key={pub.doi} delay={index * 80}>
-                <div className="group relative flex flex-col justify-between gap-6 rounded-2xl border border-line bg-surface p-7 transition-colors duration-300 hover:border-paper/40 sm:p-8">
+                <div className="group relative flex flex-col justify-between gap-5 rounded-2xl border border-line bg-surface p-5 transition-colors duration-300 hover:border-paper/40 sm:gap-6 sm:p-8">
                   <div>
                     {/* Top Meta Bar */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted">
-                          {pub.year}
-                        </span>
-                        <span className="text-muted/40">·</span>
-                        <span className="font-mono text-[0.7rem] font-medium text-paper">
+                    <div className="flex flex-col gap-2.5 border-b border-line pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+                      <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+                        <div className="flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.18em] text-muted sm:text-[0.7rem] sm:tracking-[0.2em]">
+                          <span>{pub.year}</span>
+                          <span className="text-muted/40">·</span>
+                          <span className="normal-case tracking-normal">{pub.volume}</span>
+                        </div>
+                        <span className="hidden text-muted/40 sm:inline">·</span>
+                        <span className="font-mono text-xs font-medium text-paper sm:text-[0.7rem]">
                           {pub.journal}
-                        </span>
-                        <span className="text-muted/40">·</span>
-                        <span className="font-mono text-[0.7rem] text-muted">
-                          {pub.volume}
                         </span>
                       </div>
 
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-paper/20 bg-paper/10 px-3 py-1 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-paper">
+                      <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-paper/20 bg-paper/10 px-3 py-1 font-mono text-[0.66rem] uppercase tracking-[0.15em] text-paper sm:text-[0.7rem] sm:tracking-[0.16em]">
                         <span className="size-1.5 rounded-full bg-paper" aria-hidden="true" />
                         {t(pub.role)}
                       </span>
@@ -542,7 +540,7 @@ export default function Certificates() {
 
       {/* ---------------- Universal Document Preview Modal ---------------- */}
       {previewDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-6">
           {/* Backdrop */}
           <div
             className="fixed inset-0 bg-ink/85 backdrop-blur-md transition-opacity"

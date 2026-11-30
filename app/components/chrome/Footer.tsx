@@ -18,7 +18,7 @@ export function Footer() {
   return (
     <footer className="relative z-10 border-t border-line">
       <div className="mx-auto w-full max-w-6xl px-6 py-14">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="grid gap-8 md:grid-cols-[1.4fr_1fr_1fr] md:gap-10">
           <div>
             <p className="font-display text-base font-bold tracking-[-0.02em] text-paper">
               {site.name}
@@ -28,46 +28,48 @@ export function Footer() {
             </p>
           </div>
 
-          <nav aria-label={t(ui.footer.navLabel)}>
-            <p className="font-mono text-[0.7rem] uppercase tracking-[0.24em] text-muted">
-              {t(ui.footer.navigate)}
-            </p>
-            <ul className="mt-4 space-y-2 text-sm">
-              {links.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="inline-flex min-h-6 items-center text-muted transition-colors hover:text-paper"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="grid grid-cols-2 gap-6 md:contents">
+            <nav aria-label={t(ui.footer.navLabel)}>
+              <p className="font-mono text-[0.7rem] uppercase tracking-[0.24em] text-muted">
+                {t(ui.footer.navigate)}
+              </p>
+              <ul className="mt-4 space-y-2 text-sm">
+                {links.map((link) => (
+                  <li key={link.to}>
+                    <Link
+                      to={link.to}
+                      className="inline-flex min-h-8 items-center text-muted transition-colors hover:text-paper sm:min-h-6"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
-          <div>
-            <p className="font-mono text-[0.7rem] uppercase tracking-[0.24em] text-muted">
-              {t(ui.footer.elsewhere)}
-            </p>
-            <ul className="mt-4 space-y-2 text-sm">
-              {site.socials.map((social) => (
-                <li key={social.label}>
-                  <a
-                    href={social.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group inline-flex min-h-6 items-center gap-1 text-muted transition-colors hover:text-paper"
-                  >
-                    {social.label}
-                    <ArrowUpRight
-                      className="size-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div>
+              <p className="font-mono text-[0.7rem] uppercase tracking-[0.24em] text-muted">
+                {t(ui.footer.elsewhere)}
+              </p>
+              <ul className="mt-4 space-y-2 text-sm">
+                {site.socials.map((social) => (
+                  <li key={social.label}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group inline-flex min-h-8 items-center gap-1 text-muted transition-colors hover:text-paper sm:min-h-6"
+                    >
+                      {social.label}
+                      <ArrowUpRight
+                        className="size-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 

@@ -1,19 +1,25 @@
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Briefcase, GraduationCap } from "lucide-react";
+
 import type { Route } from "./+types/career";
 import { Container } from "@/components/ui/Container";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { educationList, timeline } from "@/content/career";
 import { ui } from "@/content/ui";
 import { useLang, useLocalizedTitle } from "@/lib/i18n";
-import { Briefcase, GraduationCap } from "lucide-react";
+import { buildPageMeta } from "@/lib/meta";
 
-export const meta: Route.MetaFunction = () => [
-  { title: "Karier & Pengalaman — Dodi Dwi Riskianto" },
-  {
-    name: "description",
-    content: "Riwayat pengalaman kerja, kepemimpinan kreatif, dan latar belakang pendidikan Dodi Dwi Riskianto.",
-  },
-];
+export const meta: Route.MetaFunction = () =>
+  buildPageMeta({
+    title: "Karier & Pengalaman — Dodi Dwi Riskianto",
+    description:
+      "Riwayat pengalaman kerja, magang, organisasi, dan pendidikan Dodi Dwi Riskianto di bidang teknologi informasi dan multimedia.",
+    path: "/career",
+  });
 
 export default function Career() {
   const { t } = useLang();
@@ -22,8 +28,58 @@ export default function Career() {
     en: "Career — Dodi Dwi Riskianto",
   });
 
+  const timelineRef = useRef<HTMLOListElement>(null);
+  const beamRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const list = timelineRef.current;
+    const beam = beamRef.current;
+    if (!list || !beam) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      beam.style.transform = "scaleY(1)";
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        beam,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: list,
+            start: "top 72%",
+            end: "bottom 68%",
+            scrub: 0.35,
+          },
+        },
+      );
+
+      const nodes = list.querySelectorAll<HTMLElement>("[data-timeline-node]");
+      nodes.forEach((node) => {
+        ScrollTrigger.create({
+          trigger: node,
+          start: "top 70%",
+          onEnter: () => {
+            node.dataset.lit = "true";
+          },
+          onLeaveBack: () => {
+            node.dataset.lit = "false";
+          },
+        });
+      });
+    }, list);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="py-16 sm:py-24">
+    <div className="py-10 sm:py-24">
       <Container>
         <Reveal>
           <SectionHeading
@@ -33,8 +89,8 @@ export default function Career() {
           />
         </Reveal>
 
-        {/* ---------------- Experience Timeline ---------------- */}
-        <div className="mt-14">
+        {/* ---------------- Experience Timeline with Scroll-Linked Beam ---------------- */}
+        <div className="mt-10 sm:mt-14">
           <Reveal delay={20}>
             <div className="flex items-center gap-2.5">
               <span className="flex size-7 items-center justify-center rounded-lg border border-line bg-surface text-paper">
@@ -46,11 +102,28 @@ export default function Career() {
             </div>
           </Reveal>
 
-          <ol className="mt-8 space-y-10 border-l border-line/80 pl-6 sm:pl-8">
+          <ol ref={timelineRef} className="relative mt-8 space-y-10 pl-7 sm:pl-9">
+            {/* Static base track */}
+            <div
+              className="pointer-events-none absolute bottom-2 left-[5px] top-2 w-px bg-line/70"
+              aria-hidden="true"
+            />
+            {/* Scroll-linked glowing beam */}
+            <div
+              ref={beamRef}
+              className="timeline-beam pointer-events-none absolute bottom-2 left-[4.5px] top-2 w-[2px] origin-top rounded-full will-change-transform"
+              style={{ transform: "scaleY(0)" }}
+              aria-hidden="true"
+            />
+
             {timeline.map((item, index) => (
               <Reveal as="li" key={item.title.id} delay={index * 70} className="group relative">
-                {/* Timeline node */}
-                <span className="absolute -left-[1.88rem] sm:-left-[2.38rem] top-1.5 size-3 rounded-full border-2 border-line bg-surface transition-colors duration-300 group-hover:border-paper group-hover:bg-paper" />
+                {/* Timeline node that lights up as the scroll beam passes */}
+                <span
+                  data-timeline-node="true"
+                  data-lit="false"
+                  className="absolute -left-[1.75rem] top-1.5 size-3 rounded-full border-2 border-line bg-surface transition-all duration-300 data-[lit=true]:scale-110 data-[lit=true]:border-paper data-[lit=true]:bg-paper data-[lit=true]:shadow-[0_0_12px_rgba(255,255,255,0.75)] sm:-left-[2.25rem]"
+                />
 
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted">
@@ -96,7 +169,7 @@ export default function Career() {
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
             {educationList.map((edu, index) => (
               <Reveal key={edu.title.id} delay={index * 80}>
-                <div className="flex h-full flex-col justify-between rounded-2xl border border-line bg-surface p-6 sm:p-7 transition-colors duration-300 hover:border-paper/40">
+                <SpotlightCard className="flex h-full flex-col justify-between rounded-2xl border border-line bg-surface p-6 transition-colors duration-300 hover:border-paper/40 sm:p-7">
                   <div>
                     <span className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted">
                       {t(edu.period)}
@@ -116,7 +189,7 @@ export default function Career() {
                       </p>
                     )}
                   </div>
-                </div>
+                </SpotlightCard>
               </Reveal>
             ))}
           </div>

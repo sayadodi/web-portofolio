@@ -39,5 +39,18 @@ ehthumbs.db
 
 # Temporary / Scratch files
 scratch/
+private/
 .tempmediaStorage/
 .agents/
+Untitled-*.txt
+
+# Local Python generator & asset-processing scripts (not needed for web build/deploy)
+scripts/
+*.py
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Raw unoptimized source media (web uses optimized outputs in public/)
+assets/source/

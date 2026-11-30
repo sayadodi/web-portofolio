@@ -159,6 +159,328 @@
   display: none;
 }
 
+/* ---------- Skill marquee & brand glow ---------- */
+@keyframes skill-marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes skill-marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.skill-marquee-viewport {
+  position: relative;
+  overflow-x: clip;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+.skill-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.skill-marquee-left {
+  animation: skill-marquee-left var(--marquee-duration, 46s) linear infinite;
+}
+
+.skill-marquee-right {
+  animation: skill-marquee-right var(--marquee-duration, 42s) linear infinite;
+}
+
+.skill-marquee-viewport:hover .skill-marquee-track,
+.skill-marquee-viewport:focus-within .skill-marquee-track {
+  animation-play-state: paused;
+}
+
+.skill-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--skill-glow, #a1a1aa) 36%, var(--line-fg));
+  background: color-mix(in srgb, var(--elevated) 84%, var(--skill-glow, #a1a1aa) 16%);
+  padding: 0.5rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 92%, transparent);
+  box-shadow:
+    0 0 18px -6px color-mix(in srgb, var(--skill-glow, #a1a1aa) 58%, transparent),
+    inset 0 1px 0 0 color-mix(in srgb, var(--skill-glow, #a1a1aa) 26%, transparent);
+  transition:
+    transform 0.28s var(--ease-out-expo),
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.28s ease,
+    color 0.2s ease;
+}
+
+.skill-pill::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    65% 120% at 20% 50%,
+    color-mix(in srgb, var(--skill-glow, #a1a1aa) 22%, transparent),
+    transparent 72%
+  );
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.skill-pill-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--skill-glow, #a1a1aa) 65%, transparent));
+  transition:
+    transform 0.28s var(--ease-out-expo),
+    filter 0.25s ease;
+}
+
+.skill-pill-label {
+  position: relative;
+  z-index: 1;
+}
+
+.skill-pill:hover {
+  transform: translateY(-2px);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--skill-glow, #a1a1aa) 80%, #ffffff 10%);
+  background: color-mix(in srgb, var(--elevated) 72%, var(--skill-glow, #a1a1aa) 28%);
+  box-shadow:
+    0 0 28px -4px color-mix(in srgb, var(--skill-glow, #a1a1aa) 80%, transparent),
+    0 0 10px -2px color-mix(in srgb, var(--skill-glow, #a1a1aa) 48%, transparent),
+    inset 0 1px 0 0 color-mix(in srgb, var(--skill-glow, #a1a1aa) 42%, transparent);
+}
+
+.skill-pill:hover::before {
+  opacity: 1;
+}
+
+.skill-pill:hover .skill-pill-icon {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--skill-glow, #a1a1aa) 92%, transparent));
+}
+
+[data-theme="light"] .skill-pill {
+  background: color-mix(in srgb, var(--surface) 92%, var(--skill-glow, #a1a1aa) 8%);
+  border-color: color-mix(in srgb, var(--skill-glow, #a1a1aa) 40%, var(--line-fg));
+  color: var(--text);
+  box-shadow:
+    0 4px 16px -6px color-mix(in srgb, var(--skill-glow, #a1a1aa) 40%, transparent),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.85);
+}
+
+[data-theme="light"] .skill-pill::before {
+  opacity: 0.35;
+}
+
+[data-theme="light"] .skill-pill:hover {
+  background: color-mix(in srgb, var(--surface) 84%, var(--skill-glow, #a1a1aa) 16%);
+  border-color: color-mix(in srgb, var(--skill-glow, #a1a1aa) 75%, transparent);
+  box-shadow:
+    0 6px 22px -4px color-mix(in srgb, var(--skill-glow, #a1a1aa) 58%, transparent),
+    0 0 12px -3px color-mix(in srgb, var(--skill-glow, #a1a1aa) 34%, transparent);
+}
+
+/* ---------- Mouse-tracking spotlight cards ---------- */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --spot-opacity: 0;
+}
+
+.spotlight-card::before,
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--spot-opacity);
+  transition: opacity 0.35s ease;
+}
+
+/* Soft surface glow following pointer */
+.spotlight-card::before {
+  z-index: 1;
+  background: radial-gradient(
+    360px circle at var(--spot-x) var(--spot-y),
+    rgb(255 255 255 / 0.07),
+    transparent 65%
+  );
+}
+
+/* Illuminated border trace following pointer */
+.spotlight-card::after {
+  z-index: 2;
+  padding: 1px;
+  background: radial-gradient(
+    240px circle at var(--spot-x) var(--spot-y),
+    rgb(255 255 255 / 0.45),
+    transparent 65%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+[data-theme="light"] .spotlight-card::before {
+  background: radial-gradient(
+    340px circle at var(--spot-x) var(--spot-y),
+    rgb(10 10 10 / 0.045),
+    transparent 65%
+  );
+}
+
+[data-theme="light"] .spotlight-card::after {
+  background: radial-gradient(
+    240px circle at var(--spot-x) var(--spot-y),
+    rgb(10 10 10 / 0.32),
+    transparent 65%
+  );
+}
+
+/* ---------- Viewfinder 3D Portrait Glare & REC pulse ---------- */
+@keyframes rec-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 8px rgb(239 68 68 / 0.9);
+  }
+  50% {
+    opacity: 0.35;
+    box-shadow: 0 0 2px rgb(239 68 68 / 0.3);
+  }
+}
+
+.viewfinder-rec-dot {
+  animation: rec-pulse 1.8s ease-in-out infinite;
+}
+
+.viewfinder-glare {
+  background: radial-gradient(
+    340px circle at var(--glare-x, 50%) var(--glare-y, 35%),
+    rgb(255 255 255 / 0.16),
+    transparent 62%
+  );
+}
+
+/* ---------- Subtle route entrance ---------- */
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.route-enter {
+  animation: route-enter 0.42s var(--ease-out-expo) both;
+}
+
+/* ---------- Timeline glowing scroll beam ---------- */
+.timeline-beam {
+  background: linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.12) 0%,
+    rgb(255 255 255 / 0.85) 85%,
+    #ffffff 100%
+  );
+  box-shadow: 0 0 14px rgb(255 255 255 / 0.45);
+}
+
+[data-theme="light"] .timeline-beam {
+  background: linear-gradient(
+    to bottom,
+    rgb(10 10 10 / 0.12) 0%,
+    rgb(10 10 10 / 0.78) 85%,
+    #0a0a0a 100%
+  );
+  box-shadow: 0 0 12px rgb(10 10 10 / 0.22);
+}
+
+/* ---------- Subtle theme-aware scrollbars ---------- */
+.subtle-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+}
+
+.subtle-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.subtle-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.subtle-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: rgb(255 255 255 / 0.14);
+}
+
+.subtle-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(255 255 255 / 0.28);
+}
+
+.subtle-scroll::-webkit-scrollbar-button {
+  display: none;
+}
+
+[data-theme="light"] .subtle-scroll {
+  scrollbar-color: rgb(10 10 10 / 0.18) transparent;
+}
+
+[data-theme="light"] .subtle-scroll::-webkit-scrollbar-thumb {
+  background-color: rgb(10 10 10 / 0.16);
+}
+
+[data-theme="light"] .subtle-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(10 10 10 / 0.32);
+}
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .dot-spot,
@@ -171,6 +493,31 @@
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .skill-marquee-viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .skill-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  .skill-marquee-segment {
+    display: contents;
+  }
+
+  [data-marquee-clone="true"],
+  [data-marquee-repeat="true"] {
+    display: none !important;
   }
 
   *,

@@ -34,7 +34,35 @@ export const projectCategories: {
 ];
 
 export const projects: Project[] = [
-  /* ---------------- IT Projects (1) ---------------- */
+  /* ---------------- IT Projects (2) ---------------- */
+  {
+    slug: "mbg-posyandu-alastengah",
+    title: {
+      id: "MBG DataReader — Posyandu Desa Alastengah",
+      en: "MBG DataReader — Posyandu Desa Alastengah",
+    },
+    category: "it",
+    year: "2026",
+    role: { id: "Web Developer", en: "Web Developer" },
+    summary: {
+      id: "Platform layanan informasi warga & manajemen data penerima Program Makan Bergizi Gratis (MBG) untuk Posyandu Desa Alastengah. Mengelola 4 kelompok sasaran dengan verifikasi NIK 16-digit, panel operasional kader per dusun, arsip Master Data Ibu, impor/ekspor Excel & cetak laporan PDF resmi, serta backup otomatis terenkripsi AES-256 via Telegram.",
+      en: "Citizen information portal and beneficiary data management web app for the Free Nutritious Meal (MBG) program at Posyandu Desa Alastengah. Covers 4 priority groups with 16-digit NIK verification, per-hamlet cadre dashboards, Master Data archives, Excel & PDF reports, and scheduled AES-256 encrypted Telegram backups.",
+    },
+    stack: ["Laravel 12", "PHP 8.2+", "MySQL", "JavaScript", "Telegram Bot API", "PHPUnit"],
+    cover: "/projects/mbg-posyandu-alastengah.webp",
+    gallery: [],
+    links: [
+      {
+        label: "Live Demo",
+        href: "https://posyandu-alastengah.my.id/",
+      },
+      {
+        label: "GitHub Repository",
+        href: "https://github.com/sayadodi/mbg-posyandu-alastengah",
+      },
+    ],
+    featured: true,
+  },
   {
     slug: "prediksi-risiko-diabetes-xgboost",
     title: { id: "Glucova — Prediksi Risiko Diabetes", en: "Glucova — Diabetes Risk Prediction" },
@@ -43,7 +71,7 @@ export const projects: Project[] = [
     role: { id: "Developer & Peneliti", en: "Developer & Researcher" },
     summary: {
       id: "Aplikasi prediksi risiko diabetes berbasis machine learning menggunakan algoritma XGBoost dengan sistem pendukung keputusan interaktif.",
-      en: "A machine learning diabetes risk prediction app using the XGBoost algorithm with an interactive decision support system.",
+      en: "A machine learning diabetes risk prediction web app using the XGBoost algorithm with an interactive decision support interface.",
     },
     stack: ["Python", "XGBoost", "Machine Learning", "Web App"],
     cover: "/projects/glucova-cover.webp",
@@ -106,6 +134,54 @@ export const projects: Project[] = [
       {
         label: "Instagram Reel",
         href: "https://www.instagram.com/reel/DEo0kuRBJLP/",
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: "smart-cctv-monitoring-k3",
+    title: {
+      id: "SMART CCTV Monitoring APD K3 Berbasis Website",
+      en: "Smart CCTV Safety Gear Monitoring for HSE",
+    },
+    category: "multimedia",
+    year: "2024",
+    role: { id: "Media Publikasi & Editor", en: "Media Publication & Editor" },
+    summary: {
+      id: "Video publikasi sistem SMART CCTV berbasis website untuk mendeteksi kelengkapan Alat Pelindung Diri (APD) guna mendukung monitoring keselamatan kerja K3.",
+      en: "Promotional and explainer video showcasing a web-based Smart CCTV system for detecting Personal Protective Equipment (PPE) to support workplace safety monitoring.",
+    },
+    stack: ["Video Editing", "Screen Capture", "Voice Over", "Premiere Pro"],
+    cover: "/projects/smart-cctv-k3.webp",
+    gallery: [],
+    links: [
+      {
+        label: "Tonton di YouTube",
+        href: "https://youtu.be/dJrxN1t6oS0",
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: "digital-marketing-notifikasi-umkm",
+    title: {
+      id: "Digital Marketing Notifikasi untuk Penjualan UMKM",
+      en: "Notification-Based Digital Marketing for MSMEs",
+    },
+    category: "multimedia",
+    year: "2025",
+    role: { id: "Media Publikasi & Editor", en: "Media Publication & Editor" },
+    summary: {
+      id: "Video edukasi dan publikasi inovasi strategi digital marketing berbasis notifikasi guna membantu peningkatan penjualan pelaku UMKM.",
+      en: "Educational and promotional video presenting notification-based digital marketing strategies to help boost sales for small and medium enterprises.",
+    },
+    stack: ["Video Editing", "Motion Graphics", "Premiere Pro", "Publikasi Media"],
+    cover: "/projects/umkm-digital-marketing.webp",
+    gallery: [],
+    links: [
+      {
+        label: "Tonton di YouTube",
+        href: "https://youtu.be/Im6qxW876fM",
       },
     ],
     featured: false,
@@ -180,7 +256,7 @@ export const projects: Project[] = [
         href: "https://youtu.be/oW6LgGWR_hc",
       },
     ],
-    featured: true,
+    featured: false,
   },
   {
     slug: "smk-pusat-keunggulan-kuliner-smkn-2-kraksaan",
@@ -202,54 +278,6 @@ export const projects: Project[] = [
       {
         label: "Tonton di YouTube",
         href: "https://youtu.be/HsptL67MQZY",
-      },
-    ],
-    featured: false,
-  },
-  {
-    slug: "digital-marketing-notifikasi-umkm",
-    title: {
-      id: "Digital Marketing Notifikasi untuk Penjualan UMKM",
-      en: "Notification-Based Digital Marketing for MSMEs",
-    },
-    category: "multimedia",
-    year: "2025",
-    role: { id: "Media Publikasi & Editor", en: "Media Publication & Editor" },
-    summary: {
-      id: "Video edukasi dan publikasi inovasi strategi digital marketing berbasis notifikasi guna membantu eskalasi omzet dan penjualan pelaku UMKM.",
-      en: "Educational and promotional video presenting notification-based digital marketing strategies to help boost sales for small and medium enterprises.",
-    },
-    stack: ["Video Editing", "Motion Graphics", "Premiere Pro", "Publikasi Media"],
-    cover: "/projects/umkm-digital-marketing.webp",
-    gallery: [],
-    links: [
-      {
-        label: "Tonton di YouTube",
-        href: "https://youtu.be/Im6qxW876fM",
-      },
-    ],
-    featured: false,
-  },
-  {
-    slug: "smart-cctv-monitoring-k3",
-    title: {
-      id: "SMART CCTV Monitoring APD K3 Berbasis Website",
-      en: "Smart CCTV Safety Gear Monitoring for HSE",
-    },
-    category: "multimedia",
-    year: "2024",
-    role: { id: "Media Publikasi & Editor", en: "Media Publication & Editor" },
-    summary: {
-      id: "Video publikasi sistem SMART CCTV berbasis website untuk mendeteksi kelengkapan Alat Pelindung Diri (APD) guna efisiensi monitoring keselamatan kerja K3.",
-      en: "Promotional and explainer video showcasing a web-based Smart CCTV system for detecting Personal Protective Equipment (PPE) to improve workplace safety monitoring.",
-    },
-    stack: ["Video Editing", "Screen Capture", "Voice Over", "Premiere Pro"],
-    cover: "/projects/smart-cctv-k3.webp",
-    gallery: [],
-    links: [
-      {
-        label: "Tonton di YouTube",
-        href: "https://youtu.be/dJrxN1t6oS0",
       },
     ],
     featured: false,
