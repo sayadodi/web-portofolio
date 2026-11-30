@@ -405,6 +405,72 @@
   );
 }
 
+/* Holographic titanium sheen for the back-face Digital ID Pass */
+.holo-foil {
+  background:
+    radial-gradient(
+      260px circle at var(--glare-x, 50%) var(--glare-y, 35%),
+      rgb(255 255 255 / 0.16),
+      transparent 60%
+    ),
+    conic-gradient(
+      from 140deg at var(--glare-x, 50%) var(--glare-y, 35%),
+      rgb(56 189 248 / 0.14),
+      rgb(167 139 250 / 0.12),
+      rgb(52 211 153 / 0.14),
+      rgb(244 114 182 / 0.1),
+      rgb(56 189 248 / 0.14)
+    );
+  mix-blend-mode: screen;
+}
+
+[data-theme="light"] .holo-foil {
+  mix-blend-mode: multiply;
+  opacity: 0.45;
+}
+
+@keyframes shutter-blink {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.viewfinder-shutter-flash {
+  animation: shutter-blink 240ms ease-out forwards;
+}
+
+/* Bottom sheet entrance animation for mobile Command Palette */
+@keyframes sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sheet-enter {
+  animation: sheet-enter 0.34s var(--ease-out-expo) both;
+}
+
+/* Hide scrollbars cleanly for swipeable mobile decks */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* ---------- Subtle route entrance ---------- */
 @keyframes route-enter {
   from {

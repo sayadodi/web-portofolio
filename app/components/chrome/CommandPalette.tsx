@@ -20,6 +20,7 @@ import {
   Home,
   Mail,
   Search,
+  Share2,
   SunMoon,
   X,
 } from "lucide-react";
@@ -28,6 +29,7 @@ import { useNavigate } from "react-router";
 import { useCvModal } from "@/components/ui/CvModal";
 import { projects } from "@/content/projects";
 import { site } from "@/content/site";
+import { haptic } from "@/lib/haptics";
 import { useLang } from "@/lib/i18n";
 import { toggleTheme } from "@/lib/theme";
 
@@ -99,7 +101,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-[130] inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-surface/95 px-4 py-2.5 font-mono text-xs text-paper shadow-2xl backdrop-blur-xl"
+          className="fixed bottom-20 left-1/2 z-[130] inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-emerald-500/40 bg-surface/95 px-4 py-2.5 font-mono text-xs text-paper shadow-2xl backdrop-blur-xl sm:bottom-6 sm:left-auto sm:right-6 sm:translate-x-0"
         >
           <Check className="size-3.5 text-emerald-400" aria-hidden="true" />
           <span>{toast}</span>
@@ -122,14 +124,40 @@ function CommandPaletteModal({
 
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [dragY, setDragY] = useState(0);
+  const dragStartYRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    // Auto-focus on desktop; avoid popping the mobile keyboard immediately on bottom-sheet open
+    if (!window.matchMedia("(hover: none), (pointer: coarse)").matches) {
+      inputRef.current?.focus();
+    }
   }, []);
+
+  const handleSheetTouchStart = (event: React.TouchEvent) => {
+    dragStartYRef.current = event.touches[0]?.clientY ?? null;
+  };
+
+  const handleSheetTouchMove = (event: React.TouchEvent) => {
+    if (dragStartYRef.current === null) return;
+    const delta = (event.touches[0]?.clientY ?? 0) - dragStartYRef.current;
+    setDragY(delta > 0 ? Math.min(delta, 240) : 0);
+  };
+
+  const handleSheetTouchEnd = () => {
+    if (dragY > 72) {
+      haptic("snap");
+      onClose();
+    } else {
+      setDragY(0);
+    }
+    dragStartYRef.current = null;
+  };
 
   const go = useCallback(
     (path: string) => {
+      haptic("tap");
       onClose();
       navigate(path);
     },
@@ -138,6 +166,7 @@ function CommandPaletteModal({
 
   const openExternal = useCallback(
     (href: string) => {
+      haptic("tap");
       onClose();
       window.open(href, "_blank", "noopener,noreferrer");
     },
@@ -208,6 +237,37 @@ function CommandPaletteModal({
         run: () => {
           onClose();
           openCvModal();
+        },
+      },
+      {
+        id: "act-share",
+        group: actionGroup,
+        label: lang === "id" ? "Bagikan Portofolio" : "Share Portfolio",
+        hint: "Share",
+        keywords: "share bagikan link url kirim",
+        icon: Share2,
+        run: async () => {
+          haptic("tap");
+          onClose();
+          const shareData = {
+            title: `${site.name} — Portofolio`,
+            text: lang === "id" ? site.tagline.id : site.tagline.en,
+            url: site.siteUrl,
+          };
+          if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+            try {
+              await navigator.share(shareData);
+              return;
+            } catch {
+              // Fall back to clipboard copy if user dismissed or unavailable
+            }
+          }
+          navigator.clipboard?.writeText(site.siteUrl).catch(() => {});
+          onToast(
+            lang === "id"
+              ? "Tautan portofolio disalin!"
+              : "Portfolio link copied!",
+          );
         },
       },
       {
@@ -345,7 +405,7 @@ function CommandPaletteModal({
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-start justify-center px-3 pt-[7vh] sm:px-4 sm:pt-[15vh]"
+      className="fixed inset-0 z-[120] flex items-end justify-center sm:items-start sm:px-4 sm:pt-[15vh]"
       onKeyDown={handleKeyDown}
     >
       <div
@@ -358,10 +418,31 @@ function CommandPaletteModal({
         role="dialog"
         aria-modal="true"
         aria-label={lang === "id" ? "Navigasi Cepat" : "Command Palette"}
-        className="relative flex max-h-[82dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] sm:max-h-[72vh]"
+        className="sheet-enter relative flex max-h-[84dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-b-0 border-line bg-surface shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] sm:max-h-[72vh] sm:rounded-2xl sm:border-b"
+        style={{
+          transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
+          transition: dragStartYRef.current === null ? "transform 220ms ease-out" : "none",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+        }}
       >
+        {/* Mobile swipe-to-dismiss grab handle */}
+        <div
+          onTouchStart={handleSheetTouchStart}
+          onTouchMove={handleSheetTouchMove}
+          onTouchEnd={handleSheetTouchEnd}
+          className="flex cursor-grab items-center justify-center pt-2.5 pb-1 sm:hidden"
+          aria-hidden="true"
+        >
+          <span className="h-1.5 w-10 rounded-full bg-line" />
+        </div>
+
         {/* Search header */}
-        <div className="flex items-center gap-3 border-b border-line px-4 py-3.5">
+        <div
+          onTouchStart={handleSheetTouchStart}
+          onTouchMove={handleSheetTouchMove}
+          onTouchEnd={handleSheetTouchEnd}
+          className="flex items-center gap-3 border-b border-line px-4 py-3 sm:py-3.5"
+        >
           <Search className="size-4 shrink-0 text-muted" aria-hidden="true" />
           <input
             ref={inputRef}

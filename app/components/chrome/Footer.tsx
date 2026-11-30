@@ -16,7 +16,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="relative z-10 border-t border-line">
+    <footer className="relative z-10 border-t border-line pb-20 md:pb-0">
       <div className="mx-auto w-full max-w-6xl px-6 py-14">
         <div className="grid gap-8 md:grid-cols-[1.4fr_1fr_1fr] md:gap-10">
           <div>

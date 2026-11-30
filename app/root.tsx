@@ -15,6 +15,7 @@ import { CommandPaletteProvider } from "@/components/chrome/CommandPalette";
 import { Cursor } from "@/components/chrome/Cursor";
 import { DotGrid } from "@/components/chrome/DotGrid";
 import { Footer } from "@/components/chrome/Footer";
+import { MobileDock } from "@/components/chrome/MobileDock";
 import { Navbar } from "@/components/chrome/Navbar";
 import { ScrollProgress } from "@/components/chrome/ScrollProgress";
 import { CvModalProvider } from "@/components/ui/CvModal";
@@ -136,6 +137,7 @@ function Shell() {
           <Outlet />
         </main>
         <Footer />
+        <MobileDock />
       </div>
     </>
   );

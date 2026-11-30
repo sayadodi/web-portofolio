@@ -10,6 +10,7 @@ import { SpotlightCard } from "@/components/ui/SpotlightCard";
 import { about } from "@/content/about";
 import { projects } from "@/content/projects";
 import { site } from "@/content/site";
+import { haptic } from "@/lib/haptics";
 import { useLang } from "@/lib/i18n";
 
 interface TerminalLine {
@@ -70,6 +71,7 @@ export function AboutBento() {
   const runCommand = (raw: string) => {
     const cmd = raw.trim().toLowerCase();
     if (!cmd) return;
+    haptic("tap");
 
     if (cmd === "clear" || cmd === "cls") {
       setLines([

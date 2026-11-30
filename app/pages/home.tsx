@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { useCvModal } from "@/components/ui/CvModal";
 import { Magnetic } from "@/components/ui/Magnetic";
+import { MobileProjectDeck } from "@/components/ui/MobileProjectDeck";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { Reveal } from "@/components/ui/Reveal";
 import { ScrambleText } from "@/components/ui/ScrambleText";
@@ -102,7 +103,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="intro order-1 mx-auto w-full max-w-[208px] sm:max-w-[270px] md:order-2 md:mx-0 md:max-w-none">
+            <div className="intro order-1 mx-auto w-full max-w-[232px] sm:max-w-[270px] md:order-2 md:mx-0 md:max-w-none">
               <ViewfinderPortrait
                 src="/portrait.webp?v=2"
                 alt={t(ui.home.photoAlt)}
@@ -148,7 +149,11 @@ export default function Home() {
             </div>
           </Reveal>
 
-          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Mobile: Swipeable 3D Project Deck */}
+          <MobileProjectDeck projects={featured} />
+
+          {/* Tablet/Desktop: 3-Column Grid */}
+          <ul className="mt-12 hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((project, index) => (
               <Reveal as="li" key={project.slug} delay={index * 80}>
                 <ProjectCard project={project} index={index} />
