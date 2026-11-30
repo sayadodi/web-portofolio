@@ -12,9 +12,10 @@ interface ViewfinderPortraitProps {
 
 /**
  * Signature IT × Cinematography hero portrait:
- * - GSAP 3D perspective glass tilt following cursor with elastic return
- * - Specular glass glare overlay
- * - Minimalist camera viewfinder HUD (corner brackets, REC dot, Probolinggo ID, RAW f/1.8)
+ * - Desktop: GSAP 3D perspective glass tilt following cursor with elastic return
+ * - Mobile/Touch: live gyroscope tilt (deviceorientation), interactive finger-drag
+ *   3D tilt, plus gentle ambient 3D floating tilt so depth is immediately felt on phones
+ * - Specular glass glare overlay + minimalist camera viewfinder HUD
  */
 export function ViewfinderPortrait({
   src,
@@ -31,41 +32,171 @@ export function ViewfinderPortrait({
     if (!card || !glare) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
-    if (reduced || coarse) return;
+    if (reduced) return;
 
-    const rotX = gsap.quickTo(card, "rotationX", { duration: 0.4, ease: "power3.out" });
-    const rotY = gsap.quickTo(card, "rotationY", { duration: 0.4, ease: "power3.out" });
+    gsap.set(card, { transformPerspective: 850, transformOrigin: "center center" });
 
-    const onMove = (event: PointerEvent) => {
+    const rotX = gsap.quickTo(card, "rotationX", { duration: 0.35, ease: "power3.out" });
+    const rotY = gsap.quickTo(card, "rotationY", { duration: 0.35, ease: "power3.out" });
+
+    const clamp = (value: number, min: number, max: number) =>
+      Math.max(min, Math.min(max, value));
+
+    const applyPoint = (clientX: number, clientY: number, maxDeg: number) => {
       const rect = card.getBoundingClientRect();
-      const px = (event.clientX - rect.left) / rect.width;
-      const py = (event.clientY - rect.top) / rect.height;
+      if (!rect.width || !rect.height) return;
+      const px = clamp((clientX - rect.left) / rect.width, 0, 1);
+      const py = clamp((clientY - rect.top) / rect.height, 0, 1);
 
-      rotX((0.5 - py) * 14);
-      rotY((px - 0.5) * 14);
+      rotX((0.5 - py) * maxDeg);
+      rotY((px - 0.5) * maxDeg);
 
       glare.style.setProperty("--glare-x", `${Math.round(px * 100)}%`);
       glare.style.setProperty("--glare-y", `${Math.round(py * 100)}%`);
       glare.style.opacity = "1";
     };
 
-    const onLeave = () => {
-      gsap.to(card, {
-        rotationX: 0,
-        rotationY: 0,
-        duration: 0.65,
-        ease: "elastic.out(1, 0.55)",
-      });
-      glare.style.opacity = "0";
+    const coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
+    if (!coarse) {
+      // Desktop: precise pointer-tracking 3D glass tilt
+      const onMove = (event: PointerEvent) => {
+        applyPoint(event.clientX, event.clientY, 16);
+      };
+
+      const onLeave = () => {
+        gsap.to(card, {
+          rotationX: 0,
+          rotationY: 0,
+          duration: 0.65,
+          ease: "elastic.out(1, 0.55)",
+        });
+        glare.style.opacity = "0";
+      };
+
+      card.addEventListener("pointermove", onMove);
+      card.addEventListener("pointerleave", onLeave);
+
+      return () => {
+        card.removeEventListener("pointermove", onMove);
+        card.removeEventListener("pointerleave", onLeave);
+        gsap.killTweensOf(card);
+      };
+    }
+
+    // Mobile / Touch: ambient 3D breathing tilt + touch tilt + gyroscope parallax
+    let isTouching = false;
+    let hasGyro = false;
+    let baseBeta: number | null = null;
+    let gyroRequested = false;
+    let ambientResumeAt = 0;
+    let rafId = 0;
+
+    const tickAmbient = (now: number) => {
+      if (!isTouching && !hasGyro && now >= ambientResumeAt) {
+        const t = now * 0.001;
+        const rx = Math.sin(t * 0.95) * 6;
+        const ry = Math.cos(t * 0.72) * 8;
+        rotX(rx);
+        rotY(ry);
+
+        const gx = 50 + Math.cos(t * 0.72) * 34;
+        const gy = 50 - Math.sin(t * 0.95) * 30;
+        glare.style.setProperty("--glare-x", `${Math.round(gx)}%`);
+        glare.style.setProperty("--glare-y", `${Math.round(gy)}%`);
+        glare.style.opacity = "0.8";
+      }
+      rafId = window.requestAnimationFrame(tickAmbient);
+    };
+    rafId = window.requestAnimationFrame(tickAmbient);
+
+    const onOrientation = (event: DeviceOrientationEvent) => {
+      if (isTouching) return;
+      if (event.gamma === null || event.beta === null) return;
+      if (Math.abs(event.gamma) < 0.15 && Math.abs(event.beta) < 0.15) return;
+
+      hasGyro = true;
+      if (baseBeta === null) baseBeta = event.beta;
+
+      const normX = clamp(event.gamma / 28, -1, 1);
+      const normY = clamp((event.beta - baseBeta) / 28, -1, 1);
+
+      rotY(normX * 14);
+      rotX(-normY * 12);
+
+      glare.style.setProperty("--glare-x", `${Math.round(50 + normX * 40)}%`);
+      glare.style.setProperty("--glare-y", `${Math.round(50 + normY * 38)}%`);
+      glare.style.opacity = "0.95";
     };
 
-    card.addEventListener("pointermove", onMove);
-    card.addEventListener("pointerleave", onLeave);
+    const attachGyro = () => {
+      window.addEventListener("deviceorientation", onOrientation, { passive: true });
+    };
+
+    type OrientationWithPermission = typeof DeviceOrientationEvent & {
+      requestPermission?: () => Promise<"granted" | "denied">;
+    };
+    const OrientationApi =
+      typeof DeviceOrientationEvent !== "undefined"
+        ? (DeviceOrientationEvent as OrientationWithPermission)
+        : undefined;
+
+    if (OrientationApi && typeof OrientationApi.requestPermission !== "function") {
+      attachGyro();
+    }
+
+    const requestIosGyroOnce = () => {
+      if (gyroRequested) return;
+      gyroRequested = true;
+      if (OrientationApi && typeof OrientationApi.requestPermission === "function") {
+        OrientationApi.requestPermission()
+          .then((state) => {
+            if (state === "granted") attachGyro();
+          })
+          .catch(() => {});
+      }
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      requestIosGyroOnce();
+      const touch = event.touches[0];
+      if (!touch) return;
+      isTouching = true;
+      applyPoint(touch.clientX, touch.clientY, 22);
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touch) return;
+      isTouching = true;
+      applyPoint(touch.clientX, touch.clientY, 22);
+    };
+
+    const onTouchEnd = () => {
+      isTouching = false;
+      if (!hasGyro) {
+        ambientResumeAt = performance.now() + 650;
+        gsap.to(card, {
+          rotationX: 0,
+          rotationY: 0,
+          duration: 0.6,
+          ease: "elastic.out(1, 0.55)",
+        });
+      }
+    };
+
+    card.addEventListener("touchstart", onTouchStart, { passive: true });
+    card.addEventListener("touchmove", onTouchMove, { passive: true });
+    card.addEventListener("touchend", onTouchEnd, { passive: true });
+    card.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
     return () => {
-      card.removeEventListener("pointermove", onMove);
-      card.removeEventListener("pointerleave", onLeave);
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("deviceorientation", onOrientation);
+      card.removeEventListener("touchstart", onTouchStart);
+      card.removeEventListener("touchmove", onTouchMove);
+      card.removeEventListener("touchend", onTouchEnd);
+      card.removeEventListener("touchcancel", onTouchEnd);
       gsap.killTweensOf(card);
     };
   }, []);

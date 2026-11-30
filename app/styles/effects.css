@@ -398,9 +398,10 @@
 
 .viewfinder-glare {
   background: radial-gradient(
-    340px circle at var(--glare-x, 50%) var(--glare-y, 35%),
-    rgb(255 255 255 / 0.16),
-    transparent 62%
+    320px circle at var(--glare-x, 50%) var(--glare-y, 35%),
+    rgb(255 255 255 / 0.24),
+    rgb(255 255 255 / 0.06) 36%,
+    transparent 65%
   );
 }
 
